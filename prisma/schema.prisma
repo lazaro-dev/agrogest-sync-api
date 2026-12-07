@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  uuid     String  @id @default(uuid())
+  name     String?
+  email    String  @unique
+  password String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  categories            Category[]
+  financialTransactions FinancialTransaction[]
+  products              Product[]
+  stockMovements        StockMovement[]
+  syncEvents            SyncEvent[]
+
+  @@map("users")
+}
+
+model Category {
+  uuid     String @id
+  name     String
+  type     String
+  userUuid String
+
+  createdAt DateTime
+  updatedAt DateTime
+  deletedAt DateTime?
+
+  user User @relation(fields: [userUuid], references: [uuid], onDelete: Cascade)
+
+  financialTransactions FinancialTransaction[]
+
+  @@unique([uuid, userUuid])
+  @@index([userUuid, updatedAt])
+  @@map("categories")
+}
+
+model FinancialTransaction {
+  uuid         String   @id
+  description  String?
+  amount       Int
+  date         DateTime
+  type         String
+  categoryUuid String
+  userUuid     String
+
+  createdAt DateTime
+  updatedAt DateTime
+  deletedAt DateTime?
+
+  user User @relation(fields: [userUuid], references: [uuid], onDelete: Cascade)
+
+  category Category @relation(fields: [categoryUuid, userUuid], references: [uuid, userUuid], onDelete: Restrict)
+
+  @@unique([uuid, userUuid])
+  @@index([userUuid, updatedAt])
+  @@index([categoryUuid, userUuid])
+  @@map("financial_transactions")
+}
+
+model Product {
+  uuid        String  @id
+  name        String
+  description String?
+  unit        String
+  userUuid    String
+
+  createdAt DateTime
+  updatedAt DateTime
+  deletedAt DateTime?
+
+  user User @relation(fields: [userUuid], references: [uuid], onDelete: Cascade)
+
+  stockMovements StockMovement[]
+
+  @@unique([uuid, userUuid])
+  @@index([userUuid, updatedAt])
+  @@map("products")
+}
+
+model StockMovement {
+  uuid        String   @id
+  productUuid String
+  type        String
+  quantity    Float
+  description String?
+  date        DateTime
+  userUuid    String
+
+  createdAt DateTime
+  updatedAt DateTime
+  deletedAt DateTime?
+
+  user User @relation(fields: [userUuid], references: [uuid], onDelete: Cascade)
+
+  product Product @relation(fields: [productUuid, userUuid], references: [uuid, userUuid], onDelete: Restrict)
+
+  @@unique([uuid, userUuid])
+  @@index([userUuid, updatedAt])
+  @@index([productUuid, userUuid])
+  @@map("stock_movements")
+}
+
+model SyncEvent {
+  id         Int      @id @default(autoincrement())
+  userUuid   String
+  entity     String
+  recordUuid String
+  operation  String
+  data       String
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userUuid], references: [uuid], onDelete: Cascade)
+
+  @@index([userUuid, id])
+  @@map("sync_events")
+}

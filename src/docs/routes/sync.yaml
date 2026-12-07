@@ -1,0 +1,108 @@
+/sync:
+  post:
+    summary: Envia alterações para sincronização.
+    description: |
+      Recebe alterações realizadas localmente e tenta aplicá-las
+      no servidor.
+
+      Cada alteração é processada individualmente. O resultado
+      pode indicar sincronização concluída, conflito ou rejeição.
+
+      O envio aceita até 100 alterações por requisição.
+    tags:
+      - Sync
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SyncRequest"
+          example:
+            changes:
+              - entity: category
+                operation: upsert
+                uuid: "550e8400-e29b-41d4-a716-446655440000"
+                updatedAt: "2026-11-30T18:00:00.000Z"
+                data:
+                  name: "Alimentação"
+                  type: expense
+                  createdAt: "2026-11-30T18:00:00.000Z"
+                  deletedAt: null
+    responses:
+      "200":
+        description: Processamento das alterações concluído.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncPushResponse"
+      "400":
+        description: Dados da requisição inválidos.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Error"
+      "401":
+        description: Token ausente ou inválido.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Error"
+
+  get:
+    summary: Recupera alterações do servidor.
+    description: |
+      Retorna os eventos de sincronização associados ao usuário
+      autenticado, a partir do cursor informado.
+
+      A resposta contém um novo cursor, que deve ser armazenado
+      localmente após a aplicação bem-sucedida dos dados.
+
+      Quando hasMore for true, existem mais eventos disponíveis
+      e uma nova consulta deve ser realizada utilizando nextCursor.
+    tags:
+      - Sync
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Identificador do último evento processado. O padrão é 0.
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        example: 10
+
+      - name: limit
+        in: query
+        required: false
+        description: Quantidade máxima de eventos retornados. O padrão é 100 e o máximo é 100.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 100
+        example: 100
+
+    responses:
+      "200":
+        description: Eventos recuperados com sucesso.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncPullResponse"
+      "400":
+        description: Cursor ou limite inválido.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Error"
+      "401":
+        description: Token ausente ou inválido.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Error"
