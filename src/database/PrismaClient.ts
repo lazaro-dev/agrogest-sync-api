@@ -6,7 +6,7 @@ declare global {
 }
 
 const PrismaClientService = global.prisma || new PrismaClient({
-  log: ["error", "info", "query", "warn"],
+  log: env.NODE_ENV === "test" ? ["error"] : ["error", "info", "query", "warn"],
 })
 
 if (env.NODE_ENV === 'development') global.prisma = PrismaClientService
