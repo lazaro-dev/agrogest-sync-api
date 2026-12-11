@@ -1,0 +1,28 @@
+Evidência da execução dos testes automatizados de sincronização
+Repositório: https://github.com/lazaro-dev/agrogest-sync-api
+Commit testado: c1701ad
+Data da execução: 11/12/2026 12:39
+Ambiente: Windows 11, Node.js v24.21.0
+Comando: npx vitest run --reporter=verbose
+Arquivo de testes: src/tests/sync.test.ts (cenários CT01 a CT13)
+------------------------------------------------------------------
+RUN  v5.0.3 C:/Users/lazar/DEV/TCC/backend
+
+ ✓ src/tests/sync.test.ts > CT01 – Autenticação e proteção das rotas de sincronização > rejeita sincronização sem token e aceita com o token obtido no cadastro 72ms
+ ✓ src/tests/sync.test.ts > CT02 – Envio (Push) de registros criados offline > aceita categoria, movimentação financeira, produto e entrada de estoque e registra os eventos 72ms
+ ✓ src/tests/sync.test.ts > CT03 – Recuperação incremental (Pull) por cursor > retorna apenas eventos posteriores ao cursor e pagina conforme o limite 99ms
+ ✓ src/tests/sync.test.ts > CT04 – Recuperação dos dados em outro dispositivo > um novo login da mesma conta recupera todos os registros a partir do cursor inicial 94ms
+ ✓ src/tests/sync.test.ts > CT05 – Reenvio após falha de comunicação > o reenvio do mesmo lote é reconhecido como sincronizado, sem duplicar eventos nem saldo 85ms
+ ✓ src/tests/sync.test.ts > CT06 – Conflito entre dispositivos em registros modificáveis (LWW) > rejeita como conflito a versão mais antiga e aceita a mais recente 82ms
+ ✓ src/tests/sync.test.ts > CT07 – Propagação da exclusão lógica > a exclusão é aceita e disponibilizada aos demais dispositivos no Pull 65ms
+ ✓ src/tests/sync.test.ts > CT08 – Saída de estoque sem saldo suficiente > rejeita a saída e mantém o saldo inalterado 72ms
+ ✓ src/tests/sync.test.ts > CT09 – Saídas concorrentes de dois dispositivos > aceita apenas uma das saídas quando o saldo não comporta ambas 83ms
+ ✓ src/tests/sync.test.ts > CT10 – Imutabilidade das movimentações de estoque > rejeita a alteração de uma movimentação já aceita 69ms
+ ✓ src/tests/sync.test.ts > CT11 – Nova tentativa após rejeição > uma saída rejeitada é aceita ao ser reenviada depois que o saldo é regularizado 87ms
+ ✓ src/tests/sync.test.ts > CT12 – Isolamento dos dados entre usuários > um usuário não recupera nem altera registros de outro usuário 81ms
+ ✓ src/tests/sync.test.ts > CT13 – Validação dos dados recebidos > rejeita requisições com formato inválido e registros com valores inválidos 55ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  12:39:26
+   Duration  5.12s (tests 45%, import 40%, transform 8%, setup 7%)
